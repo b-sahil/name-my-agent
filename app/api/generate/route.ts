@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { buildSystemPrompt, buildUserPrompt, type NameResult } from "@/lib/prompt";
 
-const client = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY,
-});
+function getClient() {
+  return new OpenAI({
+    baseURL: "https://openrouter.ai/api/v1",
+    apiKey: process.env.OPENROUTER_API_KEY,
+  });
+}
 
 export async function POST(request: NextRequest) {
   const body = await request.json();
@@ -27,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const completion = await client.chat.completions.create({
+    const completion = await getClient().chat.completions.create({
       model: "anthropic/claude-sonnet-4",
       max_tokens: 1024,
       messages: [
